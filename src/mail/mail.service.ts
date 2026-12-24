@@ -10,23 +10,35 @@ export class MailService {
     secure: false,
   });
 
-  async sendPasswordReset(email: string, token: string) {
-    await this.transporter.sendMail({
-      from: process.env.MAIL_FROM ?? 'no-reply@secureapi.dev',
-      to: email,
-      subject: 'SecureAPI Hub — password reset',
-      text: `Use this token within 30 minutes to reset your password: ${token}`,
-    });
-    this.logger.log(`Password reset email sent to ${email}`);
+  // Mail delivery must never break auth flows (e.g. SMTP down in CI):
+  // failures are logged, the token itself remains valid in the database.
+  private async send(to: string, subject: string, text: string) {
+    try {
+      await this.transporter.sendMail({
+        from: process.env.MAIL_FROM ?? 'no-reply@secureapi.dev',
+        to,
+        subject,
+        text,
+      });
+      this.logger.log(`Email sent to ${to}: ${subject}`);
+    } catch (error) {
+      this.logger.error(`Failed to send email to ${to}: ${(error as Error).message}`);
+    }
   }
 
-  async sendEmailVerification(email: string, token: string) {
-    await this.transporter.sendMail({
-      from: process.env.MAIL_FROM ?? 'no-reply@secureapi.dev',
-      to: email,
-      subject: 'SecureAPI Hub — verify your email',
-      text: `Use this token within 24 hours to verify your email: ${token}`,
-    });
-    this.logger.log(`Verification email sent to ${email}`);
+  sendPasswordReset(email: string, token: string) {
+    return this.send(
+      email,
+      'SecureAPI Hub — password reset',
+      `Use this token within 30 minutes to reset your password: ${token}`,
+    );
+  }
+
+  sendEmailVerification(email: string, token: string) {
+    return this.send(
+      email,
+      'SecureAPI Hub — verify your email',
+      `Use this token within 24 hours to verify your email: ${token}`,
+    );
   }
 }
