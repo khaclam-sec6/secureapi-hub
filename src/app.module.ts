@@ -9,6 +9,10 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 import { MailModule } from './mail/mail.module';
+import { RedisModule } from './redis/redis.module';
+import { AuditModule } from './audit/audit.module';
+import { ApiKeysModule } from './api-keys/api-keys.module';
+import { GatewayModule } from './gateway/gateway.module';
 
 @Module({
   imports: [
@@ -17,6 +21,10 @@ import { MailModule } from './mail/mail.module';
     AuthModule,
     WorkspacesModule,
     MailModule,
+    RedisModule,
+    AuditModule,
+    ApiKeysModule,
+    GatewayModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }],
