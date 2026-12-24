@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsNumberString, IsString, validateSync } from 'class-validator';
+import { IsEnum, IsNumberString, IsString, MinLength, validateSync } from 'class-validator';
 
 enum Environment {
   Development = 'development',
@@ -21,9 +21,11 @@ class EnvVars {
   REDIS_URL: string;
 
   @IsString()
+  @MinLength(32)
   JWT_ACCESS_SECRET: string;
 
   @IsString()
+  @MinLength(32)
   JWT_REFRESH_SECRET: string;
 }
 
