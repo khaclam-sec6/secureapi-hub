@@ -8,6 +8,7 @@ import { validateEnv } from './common/env.validation';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     PrismaModule,
     AuthModule,
     WorkspacesModule,
+    MailModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }],

@@ -7,6 +7,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { MailService } from '../mail/mail.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 
 const MAX_FAILED_LOGINS = 5;
@@ -18,6 +19,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly mail: MailService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -36,7 +38,40 @@ export class AuthService {
         displayName: dto.displayName,
       },
     });
+    await this.sendVerificationEmail(user.id, user.email);
     return this.issueTokens(user.id, user.email);
+  }
+
+  private async sendVerificationEmail(userId: string, email: string) {
+    const token = randomBytes(32).toString('base64url');
+    await this.prisma.emailVerificationToken.create({
+      data: {
+        userId,
+        tokenHash: this.hashToken(token),
+        expiresAt: new Date(Date.now() + 24 * 3600_000),
+      },
+    });
+    await this.mail.sendEmailVerification(email, token);
+  }
+
+  async verifyEmail(token: string) {
+    const stored = await this.prisma.emailVerificationToken.findUnique({
+      where: { tokenHash: this.hashToken(token) },
+    });
+    if (!stored || stored.usedAt || stored.expiresAt < new Date()) {
+      throw new UnauthorizedException('Invalid or expired verification token');
+    }
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: stored.userId },
+        data: { emailVerifiedAt: new Date() },
+      }),
+      this.prisma.emailVerificationToken.update({
+        where: { id: stored.id },
+        data: { usedAt: new Date() },
+      }),
+    ]);
+    return { success: true };
   }
 
   async login(dto: LoginDto) {
@@ -114,10 +149,7 @@ export class AuthService {
         expiresAt: new Date(Date.now() + 30 * 60_000),
       },
     });
-    // TODO(week 3): send via SMTP (Mailpit in dev). Token never logged in prod.
-    if (process.env.NODE_ENV !== 'production') {
-      console.log(`[dev] password reset token for ${user.email}: ${token}`);
-    }
+    await this.mail.sendPasswordReset(user.email, token);
     return { success: true };
   }
 

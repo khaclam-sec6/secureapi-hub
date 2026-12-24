@@ -14,6 +14,11 @@ export class AuthController {
     return this.auth.register(dto);
   }
 
+  @Post('verify-email')
+  verifyEmail(@Body() dto: RefreshDto) {
+    return this.auth.verifyEmail(dto.refreshToken);
+  }
+
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
