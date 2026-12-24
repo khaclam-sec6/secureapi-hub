@@ -38,6 +38,10 @@
     "jest": "^29.7.0",
     "prisma": "^6.0.0",
     "ts-jest": "^29.2.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "ts-node": "^10.9.2"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
   }
 }
