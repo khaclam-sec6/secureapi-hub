@@ -4,6 +4,7 @@ import {
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { GatewayService } from './gateway.service';
+import { assertSafeTargetUrl } from '../common/ssrf';
 
 @ApiTags('gateway')
 @Controller('gateway')
@@ -38,6 +39,7 @@ export class GatewayController {
     }
 
     try {
+      await assertSafeTargetUrl(node.targetUrl);
       const upstream = await fetch(`${node.targetUrl.replace(/\/$/, '')}/${targetPath}`, {
         method: req.method,
         headers: { 'content-type': req.headers['content-type'] ?? 'application/json' },

@@ -13,6 +13,7 @@ import { RedisModule } from './redis/redis.module';
 import { AuditModule } from './audit/audit.module';
 import { ApiKeysModule } from './api-keys/api-keys.module';
 import { GatewayModule } from './gateway/gateway.module';
+import { ProxyNodesModule } from './proxy-nodes/proxy-nodes.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { GatewayModule } from './gateway/gateway.module';
     AuditModule,
     ApiKeysModule,
     GatewayModule,
+    ProxyNodesModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }],
