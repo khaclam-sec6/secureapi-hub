@@ -2,8 +2,9 @@
 
 > Progress note: Phases 1–7 were completed and live-verified on 2026-12-24
 > (accelerated from the original 42-day schedule). Phase 8 started
-> 2026-12-25. Items still open are marked honestly below — k6 numbers and
-> a public deployment do not exist yet.
+> 2026-12-25; README, CV bullets and interview prep are done. Items
+> still open are marked honestly below — k6 numbers and a public
+> deployment do not exist yet.
 
 ## Phase 1 — Requirements & architecture (Days 1–3) ✅
 - [x] Functional / non-functional requirements
@@ -48,5 +49,7 @@
 
 ## Phase 8 — Portfolio packaging (Days 37–42) 🚧 in progress
 - [x] Recruiter-grade README with Mermaid architecture diagram (2026-12-25)
-- [ ] CV bullets (Vietnamese + English)
-- [ ] Interview Q&A prep tied to this codebase
+- [x] CV bullets (Vietnamese + English) — docs/cv-bullets.md (2026-12-26)
+- [x] Interview Q&A prep tied to this codebase — docs/interview-prep.md (2026-12-26)
+- [ ] k6 load-test numbers (script written, not yet run)
+- [ ] Public deployment on a VPS with real domain + HTTPS
